@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pakistan Travel & Tour Chatbot</title>
+  <style>
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #dbeafe, #fef3c7);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #1e3a8a;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    form {
+      background: #ffffff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    input[type="text"] {
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border: 2px solid #93c5fd;
+      border-radius: 8px;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: #2563eb;
+      outline: none;
+    }
+
+    button {
+      padding: 0.75rem;
+      font-size: 1rem;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #1e40af;
+    }
+
+    #answer {
+      margin-top: 1.5rem;
+      background: #f0f9ff;
+      border-left: 4px solid #2563eb;
+      padding: 1rem;
+      border-radius: 8px;
+      max-width: 500px;
+      font-size: 1rem;
+      color: #1f2937;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Explore Pakistan with Us 🏔️</h1>
+  <form onsubmit="getAnswer(); return false;">
+    <input type="text" name="query" id="query" placeholder="Ask about Hunza, Skardu, packages, transport, weather..." />
+    <button type="submit">Ask</button>
+  </form>
+  <div id="answer" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    function getAnswer() {
+      const queryRef = document.querySelector("#query");
+      const query = queryRef.value.trim();
+      const divRef = document.querySelector("#answer");
+
+      if (!query) {
+        divRef.innerHTML = `<p>Please enter a travel-related question.</p>`;
+        return;
+      }
+
+      divRef.innerHTML = `<p>Loading...</p>`;
+
+      axios.post(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          contents: [
+            {
+              parts: [
+                {
+                  text: `Customer asked: "${query}". Reply with a short, friendly answer about travel and tour services in Pakistan — including destinations like Hunza, Skardu, Murree, Swat, Lahore, Karachi, pricing, packages, transport, weather, or cultural tips.`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": "AIzaSyBLiZRYlmP3ydCHPh3jvl2-BDkXsst6msI"
+          }
+        }
+      )
+      .then((data) => {
+        const answer = data.data.candidates[0].content.parts[0].text;
+        divRef.innerHTML = `<p>${answer}</p>`;
+        console.log(data);
+      })
+      .catch((error) => {
+        divRef.innerHTML = `<p>Sorry, something went wrong. Please try again.</p>`;
+        console.error(error);
+      });
+    }
+  </script>
+</body>
+</html>
